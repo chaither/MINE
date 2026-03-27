@@ -1,74 +1,25 @@
 import { Head, Link } from '@inertiajs/react';
+import Sidebar from '@/Components/Sidebar';
+import ThemeToggle from '@/Components/ThemeToggle';
 import '../../css/velocity-dashboard.css';
 
-export default function Inventory({ auth }) {
-    const products = [
-        { name: 'Precision Runner X1', sku: 'SHOE-PRX1-42', category: 'Footwear', stock: 425, total: 500, price: '$129.99', status: 'In Stock' },
-        { name: 'Chronos Prime Watch', sku: 'WTC-CP09-SV', category: 'Accessories', stock: 12, total: 50, price: '$349.50', status: 'Low Stock' },
-        { name: 'SonicPro Wireless', sku: 'AUD-SPW-BLK', category: 'Electronics', stock: 0, total: 100, price: '$199.00', status: 'Out of Stock' },
-        { name: 'Tactile Mech Deck', sku: 'KBD-TM80-RGB', category: 'Electronics', stock: 88, total: 120, price: '$85.25', status: 'In Stock' },
-    ];
-
+export default function Inventory({ auth, products }) {
     return (
-        <div className="dashboard-layout">
+        <div className="dashboard-layout bg-bg-light transition-colors duration-300">
             <Head title="Inventory Management - Architect POS" />
 
-            {/* Sidebar */}
-            <aside className="sidebar">
-                <div className="sidebar-header">
-                    <div className="sidebar-logo">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
-                            <line x1="8" y1="21" x2="16" y2="21" />
-                            <line x1="12" y1="17" x2="12" y2="21" />
-                        </svg>
-                    </div>
-                    <div className="terminal-info">
-                        <span className="terminal-name">Terminal 01</span>
-                        <span className="terminal-status">Active Shift</span>
-                    </div>
-                </div>
-
-                <nav className="sidebar-nav">
-                    <Link href={route('dashboard')} className="nav-item">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-                        Dashboard
-                    </Link>
-                    <Link href={route('register.pos')} className="nav-item">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                        Register
-                    </Link>
-                    <Link href="#" className="nav-item active">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2"></path><path d="M21 12H3"></path><path d="M21 16v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2"></path><line x1="12" y1="4" x2="12" y2="20"></line></svg>
-                        Inventory
-                    </Link>
-                    <Link href="#" className="nav-item">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                        History
-                    </Link>
-                </nav>
-
-                <div className="sidebar-footer">
-                    <button className="nav-item border-none bg-transparent w-full text-left">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                        Settings
-                    </button>
-                    <Link href={route('logout')} method="post" as="button" className="nav-item border-none bg-transparent w-full text-left">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-                        Logout
-                    </Link>
-                </div>
-            </aside>
+            <Sidebar />
 
             {/* Inventory Content */}
             <main className="main-area">
-                <header className="header">
+                <header className="header border-none">
                     <div className="header-title-block">
                         <div className="velocity-logo-text">Inventory Management</div>
                         <div className="header-meta">Monitor stock levels and manage your product catalog.</div>
                     </div>
                     <div className="header-right">
-                        <button className="btn-add-sale" style={{ textTransform: 'none', padding: '0.75rem 1.5rem', fontSize: '0.9rem' }}>
+                        <ThemeToggle />
+                        <button className="btn-add-sale flex items-center gap-2 hover:scale-105 transition-transform" style={{ textTransform: 'none', padding: '0.75rem 1.5rem', fontSize: '0.9rem' }}>
                              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                              Add New Product
                         </button>
@@ -76,40 +27,40 @@ export default function Inventory({ auth }) {
                 </header>
 
                 <div className="inventory-stats-row">
-                    <div className="inventory-stat-card">
-                        <div className="stat-icon-wrapper" style={{ background: '#DBEAFE', color: '#1E40AF' }}>
+                    <div className="inventory-stat-card border-none shadow-sm">
+                        <div className="stat-icon-wrapper bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
                         </div>
                         <div className="stat-info">
                             <span className="stat-label">Total Products</span>
-                            <span className="stat-value">1,284</span>
+                            <span className="stat-value text-text-main">1,284</span>
                         </div>
                     </div>
-                    <div className="inventory-stat-card">
-                        <div className="stat-icon-wrapper" style={{ background: '#DCFCE7', color: '#166534' }}>
+                    <div className="inventory-stat-card border-none shadow-sm">
+                        <div className="stat-icon-wrapper bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
                         </div>
                         <div className="stat-info">
                             <span className="stat-label">In Stock</span>
-                            <span className="stat-value">1,142</span>
+                            <span className="stat-value text-text-main">1,142</span>
                         </div>
                     </div>
-                    <div className="inventory-stat-card">
-                        <div className="stat-icon-wrapper" style={{ background: '#FEF3C7', color: '#92400E' }}>
+                    <div className="inventory-stat-card border-none shadow-sm">
+                        <div className="stat-icon-wrapper bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                         </div>
                         <div className="stat-info">
                             <span className="stat-label">Low Stock</span>
-                            <span className="stat-value">98</span>
+                            <span className="stat-value text-text-main">98</span>
                         </div>
                     </div>
-                    <div className="inventory-stat-card">
-                        <div className="stat-icon-wrapper" style={{ background: '#FEE2E2', color: '#991B1B' }}>
+                    <div className="inventory-stat-card border-none shadow-sm">
+                        <div className="stat-icon-wrapper bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
                         </div>
                         <div className="stat-info">
                             <span className="stat-label">Out of Stock</span>
-                            <span className="stat-value">44</span>
+                            <span className="stat-value text-text-main">44</span>
                         </div>
                     </div>
                 </div>

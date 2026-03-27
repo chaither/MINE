@@ -1,15 +1,17 @@
 import { useState, useEffect } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
+import ThemeToggle from '@/Components/ThemeToggle';
 import '../../../css/architect-pos.css';
 
 export default function Login({ status, canResetPassword }) {
+    const [loginMode, setLoginMode] = useState('credentials'); // 'credentials' or 'pin'
+    const [pin, setPin] = useState('');
+
     const { data, setData, post, processing, errors, reset } = useForm({
-        email: '',
+        username: '',
         password: '',
         remember: false,
     });
-
-    const [pin, setPin] = useState('');
 
     const pinForm = useForm({
         pin: '',
@@ -19,25 +21,33 @@ export default function Login({ status, canResetPassword }) {
         if (pin.length < 4) {
             const newPin = pin + digit;
             setPin(newPin);
+            
             if (newPin.length === 4) {
-                // Auto-submit after 4 digits if desired, 
-                // but let's stick to the manual submit for now or auto-fill
+                // Auto-submit when PIN reaches 4 digits
                 pinForm.setData('pin', newPin);
             }
         }
     };
 
-    const handlePinDelete = () => {
-        setPin(pin.slice(0, -1));
-        pinForm.setData('pin', pin.slice(0, -1));
-    };
-
-    const handlePinSubmit = () => {
-        if (pin.length === 4) {
-             pinForm.post(route('login.pin'), {
-                onFinish: () => setPin(''),
+    // Use an effect to auto-submit when pinForm.data.pin reaches 4 digits
+    useEffect(() => {
+        if (pinForm.data.pin.length === 4) {
+            pinForm.post(route('login.pin'), {
+                onFinish: () => {
+                    setPin('');
+                    pinForm.reset();
+                },
+                onError: () => {
+                   // Handle error if needed
+                }
             });
         }
+    }, [pinForm.data.pin]);
+
+    const handlePinDelete = () => {
+        const newPin = pin.slice(0, -1);
+        setPin(newPin);
+        pinForm.setData('pin', newPin);
     };
 
     const submit = (e) => {
@@ -48,52 +58,53 @@ export default function Login({ status, canResetPassword }) {
     };
 
     return (
-        <div className="login-page">
+        <div className="login-page transition-colors duration-300">
+            <div className="absolute top-4 right-4 z-50">
+                <ThemeToggle />
+            </div>
             <Head title="System Access - Architect POS" />
 
-            <div className="login-container">
-                {/* Left Section */}
-                <div className="left-section">
-                    <div className="logo-container">
+            <div className="login-container animate-in fade-in duration-700 max-w-md mx-auto">
+                <div className="login-card w-full">
+                    <div className="logo-container mb-8 justify-center">
                         <div className="logo-box">
-                            <img src="/images/logo.png" alt="Logo" />
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                                <line x1="3" y1="9" x2="21" y2="9" />
+                                <line x1="9" y1="21" x2="9" y2="9" />
+                            </svg>
                         </div>
                         <div className="logo-text">ARCHITECT POS</div>
                     </div>
 
-                    <h1 className="system-title">System Access</h1>
-                    <p className="system-desc">
-                        Secure terminal entry for authorized personnel. Please enter your credentials or use the PIN pad to begin.
+                    <h1 className="card-title text-center text-2xl mb-2">System Access</h1>
+                    <p className="system-desc text-center mb-8 px-4">
+                        {loginMode === 'credentials' 
+                            ? 'Enter your credentials to access the manager dashboard.' 
+                            : 'Enter your 4-digit employee PIN code to begin.'}
                     </p>
 
-                    <div className="manager-override">
-                        <h2 className="manager-label">Manager Override</h2>
-                        <p className="manager-desc">Use for initial setup or administrative tasks.</p>
-
-                        <form onSubmit={submit}>
-                            <div className="form-group">
+                    {loginMode === 'credentials' ? (
+                        <form onSubmit={submit} className="credential-form">
+                            <div className="form-group mb-4">
                                 <label className="form-label">Username</label>
                                 <div className="input-wrapper">
                                     <input
-                                        type="email"
+                                        type="text"
                                         className="input-field"
-                                        value={data.email}
-                                        onChange={(e) => setData('email', e.target.value)}
-                                        placeholder="Enter username"
+                                        value={data.username}
+                                        onChange={(e) => setData('username', e.target.value)}
+                                        placeholder="Operator ID"
                                         autoComplete="username"
+                                        required
                                     />
-                                    {errors.email && <div className="text-red-500 text-xs mt-1">{errors.email}</div>}
+                                    {errors.username && <div className="text-red-500 text-xs mt-1">{errors.username}</div>}
                                 </div>
                             </div>
 
-                            <div className="form-group">
+                            <div className="form-group mb-6">
                                 <label className="form-label">
                                     Password
-                                    {canResetPassword && (
-                                        <Link href={route('password.request')} className="forgot-link">
-                                            Forgot Password?
-                                        </Link>
-                                    )}
                                 </label>
                                 <div className="input-wrapper">
                                     <input
@@ -103,79 +114,114 @@ export default function Login({ status, canResetPassword }) {
                                         onChange={(e) => setData('password', e.target.value)}
                                         placeholder="........"
                                         autoComplete="current-password"
+                                        required
                                     />
                                     {errors.password && <div className="text-red-500 text-xs mt-1">{errors.password}</div>}
                                 </div>
                             </div>
 
-                            <button type="submit" className="btn-authorize" disabled={processing}>
+                            <button type="submit" className="btn-authorize w-full bg-primary-blue text-white py-3 rounded-lg flex items-center justify-center gap-2 hover:bg-primary-dark transition-all" disabled={processing}>
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                     <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M13.8 12H3"/>
                                 </svg>
                                 Authorize Access
                             </button>
                         </form>
-                    </div>
+                    ) : (
+                        <div className="pin-mode-content">
+                            <div className="pin-display flex justify-center gap-4 mb-8 h-10">
+                                {[0, 1, 2, 3].map((index) => (
+                                    <div 
+                                        key={index} 
+                                        className={`pin-dot ${pin.length > index ? 'filled' : ''}`}
+                                    ></div>
+                                ))}
+                            </div>
+                            
+                            {pinForm.errors.pin && <div className="text-red-500 text-center text-sm mb-4">{pinForm.errors.pin}</div>}
 
-                    <div className="status-footer">
-                        <div className="status-item">
-                            <span className="status-label">Terminal ID</span>
-                            <span className="status-value">T01-NYC-882</span>
+                            <div className="keypad grid grid-cols-3 gap-4 max-w-[280px] mx-auto">
+                                {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
+                                    <button 
+                                        key={num} 
+                                        onClick={() => handlePinClick(num.toString())} 
+                                        className="keypad-btn h-16 w-16 text-xl font-bold flex items-center justify-center rounded-xl bg-bg-light hover:bg-border-light transition-all active:scale-95"
+                                    >
+                                        {num}
+                                    </button>
+                                ))}
+                                <div className="flex items-center justify-center">
+                                    {/* Placeholder to keep 0 centered or other button */}
+                                </div>
+                                <button 
+                                    onClick={() => handlePinClick('0')} 
+                                    className="keypad-btn h-16 w-16 text-xl font-bold flex items-center justify-center rounded-xl bg-bg-light hover:bg-border-light transition-all active:scale-95"
+                                >
+                                    0
+                                </button>
+                                <button 
+                                    onClick={handlePinDelete} 
+                                    className="keypad-btn h-16 w-16 flex items-center justify-center rounded-xl bg-red-50 text-red-500 hover:bg-red-100 transition-all active:scale-95"
+                                >
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM18 9l-6 6M12 9l6 6"/>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
-                        <div className="status-item">
-                            <span className="status-label">System Status</span>
-                            <span className="status-value online">
-                                <span className="online-dot"></span>
-                                Online & Secure
-                            </span>
-                        </div>
+                    )}
+
+                    <div className="mt-8 pt-6 border-t border-border-light text-center">
+                        {loginMode === 'credentials' ? (
+                            <button 
+                                onClick={() => setLoginMode('pin')} 
+                                className="text-primary-blue font-semibold hover:underline flex items-center justify-center gap-2 mx-auto"
+                            >
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                                    <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                                </svg>
+                                Use PIN code instead
+                            </button>
+                        ) : (
+                            <button 
+                                onClick={() => setLoginMode('credentials')} 
+                                className="text-primary-blue font-semibold hover:underline flex items-center justify-center gap-2 mx-auto"
+                            >
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                                Use Credentials instead
+                            </button>
+                        )}
                     </div>
                 </div>
 
-                {/* Right Section */}
-                <div className="right-section">
-                    <div className="login-card">
-                        <h2 className="card-title">Quick Sign-In</h2>
-                        
-                        <div className="pin-display">
-                            {[0, 1, 2, 3].map((index) => (
-                                <div key={index} className={`pin-dot ${pin.length > index ? 'filled' : ''}`}>
-                                    {pin.length > index ? '•' : ''}
-                                </div>
-                            ))}
-                        </div>
-                        {pinForm.errors.pin && <div className="text-red-500 text-xs mt-1 mb-2">{pinForm.errors.pin}</div>}
-                        <p className="pin-instruction">Enter your 4-digit employee PIN code</p>
-
-                        <div className="keypad">
-                            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
-                                <button key={num} onClick={() => handlePinClick(num.toString())} className="keypad-btn">
-                                    {num}
-                                </button>
-                            ))}
-                            <button onClick={handlePinDelete} className="keypad-btn delete">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM18 9l-6 6M12 9l6 6"/>
-                                </svg>
-                            </button>
-                            <button onClick={() => handlePinClick('0')} className="keypad-btn">0</button>
-                            <button onClick={handlePinSubmit} className="keypad-btn submit">
-                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg>
-                            </button>
-                        </div>
+                <div className="status-footer mt-8 flex justify-center gap-8 text-xs text-text-muted">
+                    <div className="status-item flex items-center gap-1">
+                        <span className="font-bold">Terminal ID:</span>
+                        <span>T01-NYC-882</span>
+                    </div>
+                    <div className="status-item flex items-center gap-1">
+                        <span className="font-bold">System Status:</span>
+                        <span className="flex items-center gap-1 text-success-mint">
+                             <span className="w-2 h-2 rounded-full bg-success-mint animate-pulse"></span>
+                             Secure
+                        </span>
                     </div>
                 </div>
             </div>
 
-            <footer className="global-footer">
-                <div className="footer-links">
-                    <a href="#">Help Center</a>
-                    <a href="#">Privacy Policy</a>
-                    <a href="#">Contact Support</a>
+            <footer className="global-footer fixed bottom-4 w-full text-center text-xs text-text-muted opacity-50">
+                <div className="flex justify-center gap-4 mb-2">
+                    <a href="#" className="hover:text-primary-blue transition-colors">Help Center</a>
+                    <span>•</span>
+                    <a href="#" className="hover:text-primary-blue transition-colors">Privacy</a>
+                    <span>•</span>
+                    <a href="#" className="hover:text-primary-blue transition-colors">Support</a>
                 </div>
-                <div className="version-info">V4.2.1-STABLE</div>
+                <div>ARCHITECT POS V4.2.1-STABLE</div>
             </footer>
         </div>
     );
